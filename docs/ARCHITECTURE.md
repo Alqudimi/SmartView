@@ -1,42 +1,62 @@
-# System Architecture
+# Architecture — SmartView — Screen Streaming Ecosystem
 
-This document outlines the technical architecture of the Smart View Receiver and Sender ecosystem.
+## Design Summary
 
-## High-Level Architecture
+The sender captures the screen and streams it; the receiver renders it with low latency. See the README for building the Android package from the TypeScript project.
 
-The system operates on a localized Peer-to-Peer (P2P) network, ensuring that video data never leaves the local environment. It consists of two primary actors:
-1. **The Sender (Caster):** Typically an Android smartphone capturing its screen via `MediaProjection`.
-2. **The Receiver (Sink):** A Smart TV, Android Box, or Tablet running the Smart View Receiver daemon.
+## Category & Role
 
-### Connection Pipeline
+- **Category:** web
+- **Project type:** app
+- **Stack:** TypeScript, Android (React Native/Capacitor-style)
 
-1. **Discovery (WiFi Direct):** 
-   - The Receiver advertises itself as a WiFi Direct Group Owner (GO).
-   - The Sender scans for available GOs and requests a connection.
-2. **Authentication:**
-   - Optional PIN-based authentication ensures secure pairing.
-3. **Session Establishment (RTSP):**
-   - Once connected to the GO's network (typically `192.168.49.1`), the Sender initiates an RTSP `ANNOUNCE` and `SETUP` sequence.
-4. **Streaming (RTP/UDP):**
-   - Video payload (H.264/HEVC) and Audio payload (AAC) are multiplexed and streamed over UDP sockets to minimize latency.
+## Repository Layout
 
-## Component Breakdown
+| Path | Purpose |
+|---|---|
+| `src/ or client/` | Sender/receiver code |
+| `README.md` | Build guide |
 
-### 1. Network Manager (Native Module)
-Handles the Android `WifiP2pManager` lifecycle. Responsible for creating the autonomous group, broadcasting the SSID, and managing client connection states.
+## Key Design Principles
 
-### 2. RTSP Server Core
-A lightweight, custom-built RTSP server operating on Port `8554`. It negotiates media formats and manages UDP socket buffers.
+1. **Clarity over cleverness** — the codebase favors readable, reviewable logic.
+2. **Honest documentation** — behavior, requirements, and limits are documented as they actually are.
+3. **Safe defaults** — out-of-the-box configuration errs on the side of safety.
+4. **Reproducibility** — pinned dependencies and deterministic workflows wherever possible.
+5. **Bilingual-first docs** — English and Arabic documentation kept in sync.
 
-### 3. Media Presentation (ExoPlayer)
-Uses Android's native `ExoPlayer` wrapped in a React Native / Capacitor UI view. Configured with a custom `LoadControl` to minimize buffering and prioritize real-time playback.
+## Data & Control Flow (typical run)
 
-## State Management
+```
+Input (files / commands / requests)
+   │
+   ▼
+Entry point (see README → Usage)
+   │
+   ▼
+Core processing (SmartView — Screen Streaming Ecosystem main logic)
+   │
+   ▼
+Output (results / artifacts / responses)
+   │
+   ▼
+Verification (tests / CI where configured)
+```
 
-The React frontend utilizes a finite state machine approach to manage UI views seamlessly:
-- `splash` -> `home` -> `receiver`
-- Settings overrides and hotspot synchronization flags are managed via a persistent `AppConfig` object.
+## Extension Points
 
-## Security Considerations
-- **WPA2 Encryption:** All WiFi Direct communication is secured using WPA2-PSK.
-- **PIN Authorization:** Prevents unauthorized devices from hijacking the display stream.
+- **New features:** follow [CONTRIBUTING.md](../CONTRIBUTING.md), keeping the module boundaries described above.
+- **Integrations:** where an API exists, see [API.md](API.md).
+- **Documentation:** README.md and README_AR.md must change together.
+
+## Testing & CI
+
+The repository ships a CI workflow (`ci.yml`) that validates the primary language toolchain: lint/compile/test as applicable. See `.github/workflows/` for the exact pipeline.
+
+## Known Limitations
+
+Limitations are documented honestly in the README of this repository. If you find an undocumented limitation, please open an issue — closing the gap matters more than the gap existing.
+
+---
+
+Maintained by [Abdulaziz Mohammed Alqudimi](https://github.com/Alqudimi) · Alqudimi Technology

@@ -1,39 +1,83 @@
-# Troubleshooting & FAQs
+# Troubleshooting — SmartView — Screen Streaming Ecosystem
 
-This document addresses common issues encountered during the setup and usage of Smart View.
+## Before You Start
 
-## Connectivity Issues
+1. **Read the actual error** — first and last lines carry most of the signal.
+2. **Reproduce it** — find the smallest sequence that triggers it.
+3. **Note your environment** — OS, runtime version, project commit (`git rev-parse --short HEAD`).
 
-### 1. The Receiver is stuck on "Starting..."
-- **Cause:** The Android OS is denying WiFi Direct permissions, or the hardware does not support P2P GO intent.
-- **Solution:** Ensure location services are enabled on the device. Android requires `ACCESS_FINE_LOCATION` to utilize WiFi Direct APIs.
+## General Problems
 
-### 2. The Sender cannot find the TV
-- **Cause:** Both devices are not on the same network subnet, or the TV's Group Owner broadcast failed.
-- **Solution:** Try toggling the "Sync Hotspot" feature in the Receiver's settings. Alternatively, use the QR Code scanning method for a direct connection bypass.
+### Command not found
+The tool is not installed or not on `PATH`.
+```bash
+which <command>        # where is it?
+echo $PATH             # is the install dir listed?
+```
+Fix: reinstall per [SETUP.md](SETUP.md.md) — SETUP.md, then open a fresh shell.
 
-## Streaming Performance
+### Permission denied
+```bash
+# prefer user-level installs; avoid blind sudo
+```
+Fix: use a virtual environment (Python) or user prefix (`npm --prefix`, `pip --user`).
 
-### 1. High Latency (Lag)
-- **Cause:** Network congestion or inefficient decoding.
-- **Solution:** 
-  - Ensure both devices are connected via a 5GHz WiFi band, not 2.4GHz.
-  - Disable any active VPNs on either device, as they interfere with local UDP routing.
+### Dependency version conflicts
+```bash
+# Python: recreate the venv
+rm -rf .venv && python -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
+# Node: clean install
+rm -rf node_modules package-lock.json && npm install
+```
 
-### 2. Video artifacts or stuttering
-- **Cause:** UDP packet loss.
-- **Solution:** Move the devices closer to each other. If using the "Sync Hotspot" feature, ensure the area has minimal wireless interference.
+### Port already in use
+```bash
+lsof -i :8000          # who holds the port?
+kill <PID>             # stop it (or pick another port)
+```
 
-## Build Errors
+### Silent failure / nothing happens
+- Wrong directory: `pwd` and `ls` to confirm.
+- Wrong entry file: compare with the run command in [README.md](../README.md).
+- Look for log files (`logs/`, `*.log`) and read the tail.
 
-### 1. "cmdline-tools not found" during Colab Build
-- **Cause:** The Colab instance failed to download the Android SDK properly.
-- **Solution:** Re-run the SDK installation cell in the Jupyter Notebook. Ensure the Colab runtime has internet access.
+## Language-Specific
 
-### 2. "Capacitor command not found"
-- **Cause:** Global dependencies are missing.
-- **Solution:** Run `npx cap` instead of `cap`, or install the CLI globally via `npm install -g @capacitor/cli`.
+### Python
+- **ModuleNotFoundError:** run inside the venv where dependencies are installed; check `pip list`.
+- **SyntaxError on run:** the file needs the project's Python version (3.10+).
+
+### Node
+- **node_modules mismatch:** delete `node_modules` + lockfile, reinstall.
+- **Engine warnings:** upgrade Node to 20+.
+
+### PHP
+- **Composer issues:** run `composer install` with matching PHP 8.2+; enable required extensions.
+
+### Shell
+- **Line-ending issues (CRLF):** `sed -i 's/\r$//' script.sh`.
+
+## Still Stuck?
+
+1. Search [existing issues](../../issues?q=) — your problem may be solved.
+2. [Open a new issue](../../issues/new?template=bug_report.md) with:
+   - exact commands, exact errors, environment details
+3. Email: abodx1234freey@gmail.com (private matters / security → [SECURITY.md](../SECURITY.md) instead)
+
+## أسئلة شائعة بالعربية — حل المشاكل
+
+**س: يظهر لي `command not found`؟**
+ج: الأداة غير مثبتة أو ليست على PATH. راجع [خطوات التثبيت](GUIDE_AR.md#5-خطوات-التثبيت) ثم أعد فتح الطرفية.
+
+**س: خطأ صلاحيات `Permission denied`؟**
+ج: استخدم بيئة افتراضية بدل `sudo`. راجع [SETUP.md](SETUP.md).
+
+**س: المنفذ مستخدم؟**
+ج: نفّذ `lsof -i :رقم-المنفذ` لمعرفة العملية، ثم أوقفها أو غيّر المنفذ.
+
+**س: تعارض إصدارات الحزم؟**
+ج: أعد إنشاء البيئة الافتراضية وثبّت الاعتماديات من جديد.
 
 ---
 
-If you continue to experience issues, please review the device logs using `adb logcat` and filter for `SmartView` or `ExoPlayer` tags.
+Maintained by [Abdulaziz Mohammed Alqudimi](https://github.com/Alqudimi) · Alqudimi Technology
